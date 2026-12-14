@@ -1,0 +1,2 @@
+# Intelligent-Ticket-Prioritization-and-Delay-Attribution-for-Banking-IT-Operations
+A large financial institution's IT service desk handles thousands of support tickets daily across core banking, trading platforms, and regulatory systems. Persistent SLA breaches cause operational disruption and regulatory risk. The goal is to predict which tickets will breach resolution targets and identify the operational factors driving delays.
