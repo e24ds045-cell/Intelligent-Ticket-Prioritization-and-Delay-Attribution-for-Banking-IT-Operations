@@ -1,0 +1,235 @@
+──────────────────────────────────────────────────────────────────────────────────
+COLUMN DESCRIPTIONS
+──────────────────────────────────────────────────────────────────────────────────
+
+TICKET IDENTITY
+───────────────
+ticket_id
+  Unique alphanumeric identifier for each service desk ticket
+  (format: TKT0000001 …).
+
+TEMPORAL CONTEXT
+────────────────
+created_date
+  Calendar date on which the ticket was submitted (format: YYYY-MM-DD).
+  Covers January 2023 – December 2024.
+
+created_hour
+  Hour of the day (24-hour clock, 0–23) at which the ticket was created.
+  Ticket volume peaks between 09:00–10:00 and 14:00–15:00, reflecting
+  post-standup and post-lunch surges. Overnight tickets face longer response
+  times and are associated with higher SLA breach rates.
+
+created_day_of_week
+  Day of the week on which the ticket was created.
+  Values: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday.
+  Monday carries the heaviest load as weekend backlog is processed.
+
+created_during_business_hours
+  Indicates whether the ticket was created within standard business hours
+  (Monday–Friday, 08:00–17:59). Tickets raised outside these hours face
+  reduced staffing levels, slower first response, and higher breach risk.
+  Values: Yes | No.
+
+TICKET CLASSIFICATION
+─────────────────────
+ticket_type
+  The ITSM classification of the ticket.
+  Values: Incident (unplanned disruption) |
+          Service Request (standard fulfilment) |
+          Problem (root-cause investigation) |
+          Change Request (planned system modification).
+
+ticket_category
+  Functional area of IT the ticket relates to.
+  Values: Hardware & End-User Devices | Software & Applications |
+          Network & Connectivity | Access & Identity Management |
+          Core Systems & Applications | Security | Data & Reporting.
+
+affected_system
+  The specific business or infrastructure system experiencing the issue.
+  Values: Core Banking System | Trading Platform | Risk Management System |
+          Compliance & Regulatory Platform | Email & Collaboration Tools |
+          Network Infrastructure | HR & Payroll System |
+          Data Warehouse & Analytics | Customer Portal |
+          SWIFT & Payment Gateway.
+  Tickets on Core Banking, Trading Platform, and SWIFT are treated with
+  the highest urgency due to direct revenue and regulatory impact.
+
+priority
+  Urgency classification assigned at ticket creation, which defines the SLA
+  resolution target. Values: P1-Critical | P2-High | P3-Medium | P4-Low.
+  P1 incidents have the tightest SLA and the highest breach rate (~45%)
+  due to the combination of extreme urgency and technical complexity.
+
+sla_resolution_target_hrs
+  Contractual maximum resolution time in hours, determined strictly by priority.
+  P1-Critical = 4 hours; P2-High = 8 hours; P3-Medium = 24 hours; P4-Low = 72 hours.
+  This is the threshold used to derive the target variable sla_breached.
+
+impact_level
+  Breadth of users or business functions affected by the ticket.
+  Values: Individual | Team/Department | Business Unit | Enterprise-Wide.
+  Enterprise-Wide impact tickets involve far more stakeholders, generate
+  larger related-incident clusters, and are harder to resolve quickly.
+
+affected_users_count
+  Estimated number of employees impacted by the issue.
+  Ranges from 1 (individual) to ~6,000 (enterprise-wide outage).
+  Correlated with impact_level and used as a continuous complexity signal.
+
+REQUESTOR PROFILE
+─────────────────
+requestor_department
+  Business department that submitted the ticket.
+  Values: Trading | Risk & Compliance | Operations | Finance & Accounting |
+          IT | HR & Admin | Wealth Management | Corporate Banking |
+          Retail Banking | Legal.
+  Trading and Risk & Compliance tickets often involve time-sensitive or
+  regulatory-sensitive systems.
+
+requestor_seniority
+  Seniority level of the employee who raised the ticket.
+  Values: Junior | Mid-Level | Senior | Director+.
+  Director+ requestors are more likely to have VIP status and receive
+  expedited handling.
+
+vip_flag
+  Indicates whether the requestor has been designated as a VIP (e.g., C-suite,
+  Managing Director, or Board member) who receives priority queue treatment.
+  Values: Yes | No.
+  VIP tickets are associated with significantly lower SLA breach rates due to
+  dedicated handling and senior resolver assignment.
+
+is_regulatory_compliance_related
+  Indicates whether the issue touches a regulated system or a compliance/legal
+  workflow (e.g., trade surveillance, audit reporting, AML tools).
+  Values: Yes | No.
+  Regulatory tickets face additional verification and sign-off requirements,
+  contributing to higher breach risk.
+
+TICKET COMPLEXITY
+─────────────────
+description_word_count
+  Number of words in the ticket's free-text description at the time of creation
+  (range: 5–600). Longer descriptions correlate with higher-priority, more
+  complex issues. Tickets with very short descriptions (< 20 words) often
+  indicate incomplete information that slows resolution.
+
+attachments_count
+  Number of files, screenshots, or logs attached to the ticket at creation
+  (range: 0–8). Higher attachment counts indicate more evidence provided but
+  also greater complexity.
+
+requires_vendor_involvement
+  Indicates whether resolving the ticket requires engaging an external software
+  or hardware vendor (e.g., Oracle, Bloomberg, Cisco). Values: Yes | No.
+  Vendor-dependent tickets have a breach rate of ~42% versus ~25% for those
+  resolved entirely in-house, as external SLAs and communication add latency.
+
+requires_change_approval
+  Indicates whether the fix requires a formal Change Advisory Board (CAB)
+  approval before it can be implemented. Values: Yes | No.
+  All Change Requests and ~12% of Incidents require this. CAB approval boards
+  typically meet weekly, so tickets waiting for approval are at high breach risk.
+
+ASSIGNMENT & ROUTING
+────────────────────
+assignment_group
+  The IT team to which the ticket was routed for resolution.
+  Values: L1 Service Desk | L2 Infrastructure | L3 Engineering |
+          Network Operations | Security Operations | Application Support |
+          Database Administration | End-User Computing.
+
+initial_assignment_correct
+  Indicates whether the ticket was routed to the correct team on the first
+  attempt. Values: Yes | No.
+  Mis-routed tickets (No, ~18%) have a breach rate of ~49% versus ~24% for
+  correctly assigned tickets, as reassignment consumes significant resolution time.
+
+num_reassignments
+  Total number of times the ticket was transferred between teams during its
+  lifecycle (range: 0–5). Driven primarily by initial mis-routing; each
+  handoff introduces delays due to context-switching and re-investigation.
+
+resolver_experience_level
+  Seniority of the primary engineer who resolved the ticket.
+  Values: Junior | Mid-Level | Senior | Expert.
+  Expert resolvers are associated with a 60% lower breach log-odds compared to
+  Junior resolvers, reflecting faster diagnosis and fewer dead ends.
+
+resolution_team_region
+  Geographic region of the resolving IT support team.
+  Values: Americas | EMEA | APAC.
+  Region determines the team's working hours, which affects response speed
+  when tickets arrive outside those hours (follow-the-sun model).
+
+escalation_count
+  Number of times the ticket was formally escalated to senior management or
+  specialist teams during its lifecycle (range: 0–4). P1 incidents average
+  ~1.2 escalations. Escalations paradoxically co-occur with breaches, as they
+  are triggered when resolution is already running late.
+
+known_issue_flag
+  Indicates whether the reported issue matched an existing known error in the
+  firm's ITSM knowledge base or CMDB. Values: Yes | No.
+  Known issues have documented workarounds, reducing resolution time. Novel
+  issues (No) require fresh diagnosis and are more prone to SLA breaches.
+
+ENVIRONMENTAL CONTEXT
+─────────────────────
+agent_queue_depth_at_creation
+  Number of open tickets in the assignment group's queue at the moment this
+  ticket was logged (range: 4–250). Higher queue depths indicate a stretched
+  team and are directly associated with longer wait times and breach risk.
+
+change_freeze_period
+  Indicates whether the ticket was raised during a change freeze window — a
+  period when no system changes may be deployed (e.g., year-end Dec 14–Jan 6,
+  Q1/Q3 regulatory audit periods). Values: Yes | No.
+  During freezes, tickets requiring system fixes cannot be resolved through
+  standard deployment, forcing workarounds or deferrals.
+
+holiday_week_flag
+  Indicates whether the ticket was raised during a public holiday or shutdown
+  week (e.g., Christmas, New Year, 4th of July week, Thanksgiving week).
+  Values: Yes | No. Reduced staffing during these periods slows resolution.
+
+related_incident_count
+  Number of other open tickets linked to the same underlying issue (range: 0–20).
+  High counts indicate systemic failures (e.g., a network outage generating
+  hundreds of individual tickets) and are correlated with Enterprise-Wide impact.
+
+RESPONSE & INTERACTION METRICS
+───────────────────────────────
+time_to_first_response_hrs
+  Elapsed time in hours between ticket creation and the first substantive
+  response from an assigned resolver (range: 0.05–52.0 hours). This is the
+  single strongest individual signal for predicting resolution SLA breach:
+  slow first responses cascade into late resolutions. Causal factors include
+  priority, queue depth, and whether the ticket arrived outside business hours.
+
+first_response_sla_breached
+  Indicates whether the first response exceeded the priority-based first-
+  response SLA target (P1 = 0.5 hr; P2 = 1 hr; P3 = 4 hrs; P4 = 8 hrs).
+  Values: Yes | No.
+  ~48% of all tickets breach first-response SLA. This binary flag is a strong
+  predictor of resolution SLA breach (sla_breached).
+
+num_interactions
+  Total number of logged comments, status updates, and communications on the
+  ticket throughout its lifecycle (range: 1–50). P1 incidents average ~12
+  interactions; P4 tickets average ~2. Higher counts reflect complexity,
+  back-and-forth with the requestor, or repeated failed resolution attempts.
+
+num_status_changes
+  Total number of times the ticket's status field was updated
+  (e.g., Open → In Progress → Pending Vendor → Resolved). Range: 1–20.
+  Derived from reassignment count, escalation count, and base workflow steps.
+  High counts indicate a complex, multi-stage resolution path.
+
+sla_breached
+  Binary variable indicating whether the ticket was resolved after its
+  contractual SLA deadline.
+  Values: 1 (breached — resolved late) | 0 (resolved within SLA).
+  Overall SLA breach rate in this dataset: ~28.5%.
